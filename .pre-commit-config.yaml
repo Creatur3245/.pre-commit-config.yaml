@@ -1,18 +1,52 @@
+minimum_pre_commit_version: "4.0.0"
+
+default_install_hook_types:
+  - pre-commit
+
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-      rev: v4.4.0  # Use the latest stable version
-          hooks:
-                - id: check-yaml
-                      - id: end-of-file-fixer
-                            - id: trailing-whitespace
+    rev: v6.0.0
+    hooks:
+      - id: check-yaml
+      - id: check-json
+        files: \\.(json|ipynb)$
+      - id: check-toml
+      - id: check-ast
+        types: [python]
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: check-symlinks
+      - id: check-executables-have-shebangs
+      - id: check-shebang-scripts-are-executable
+      - id: detect-private-key
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: mixed-line-ending
+        args: [--fix=lf]
+      - id: check-added-large-files
+        args: [--maxkb=10240]
 
-                              - repo: https://github.com/PyCQA/isort
-                                  rev: 5.12.0  # Use the latest stable version
-                                      hooks:
-                                            - id: isort
-                                                    args: ["-sp", ".isort.cfg"]  # Use the custom isort configuration
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12
+    hooks:
+      - id: actionlint
 
-                                                      - repo: https://github.com/psf/black
-                                                          rev: 23.3.0  # Use the latest stable version
-                                                              hooks:
-                                                                    - id: black
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.12.0.1
+    hooks:
+      - id: shellcheck
+        args: [-x]
+
+  - repo: https://github.com/markdownlint/markdownlint
+    rev: v0.18.1
+    hooks:
+      - id: markdownlint
+
+  # Dockerfile linting uses a version-tagged image. Docker is required.
+  - repo: local
+    hooks:
+      - id: hadolint-docker
+        name: hadolint (Dockerfile)
+        entry: ghcr.io/hadolint/hadolint:v2.17.0 hadolint
+        language: docker_image
+        types: [dockerfile]
